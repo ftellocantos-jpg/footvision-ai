@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FootVision AI — Tu Entrenador de Fútbol</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <!-- Pantalla de carga con logotipo de balón rodando -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-stage">
+      <div class="rolling-track">
+        <div class="rolling-ball" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="soccer-svg">
+            <circle cx="60" cy="60" r="56" fill="#ffffff" stroke="#111827" stroke-width="5" />
+            <polygon points="60,36 78,49 71,70 49,70 42,49" fill="#111827" />
+            <polygon points="60,8 73,21 60,31 47,21" fill="#111827" />
+            <polygon points="107,44 102,62 84,54 88,37" fill="#111827" />
+            <polygon points="13,44 32,37 36,54 18,62" fill="#111827" />
+            <polygon points="32,102 25,85 45,76 55,95" fill="#111827" />
+            <polygon points="88,102 65,95 75,76 95,85" fill="#111827" />
+            <line x1="60" y1="31" x2="60" y2="36" stroke="#111827" stroke-width="4" />
+            <line x1="78" y1="49" x2="84" y2="54" stroke="#111827" stroke-width="4" />
+            <line x1="42" y1="49" x2="36" y2="54" stroke="#111827" stroke-width="4" />
+            <line x1="49" y1="70" x2="45" y2="76" stroke="#111827" stroke-width="4" />
+            <line x1="71" y1="70" x2="75" y2="76" stroke="#111827" stroke-width="4" />
+          </svg>
+        </div>
+        <div class="rolling-shadow"></div>
+      </div>
+      <h1 class="loading-title">FootVision AI</h1>
+      <p class="loading-subtitle">Preparando la cancha y el modelo inteligente...</p>
+    </div>
+  </div>
+
+  <!-- Fondo de campo de fútbol visto desde arriba -->
+  <div class="pitch-background" aria-hidden="true">
+    <svg class="pitch-lines" viewBox="0 0 800 1200" preserveAspectRatio="none">
+      <!-- Borde exterior -->
+      <rect x="28" y="28" width="744" height="1144" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <!-- Línea de medio campo y círculo central -->
+      <line x1="28" y1="600" x2="772" y2="600" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <circle cx="400" cy="600" r="110" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <circle cx="400" cy="600" r="9" fill="rgba(255,255,255,0.65)" />
+      <!-- Área superior -->
+      <rect x="180" y="28" width="440" height="175" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <rect x="290" y="28" width="220" height="68" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <circle cx="400" cy="145" r="7" fill="rgba(255,255,255,0.65)" />
+      <path d="M 320 203 A 100 100 0 0 0 480 203" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <!-- Área inferior -->
+      <rect x="180" y="997" width="440" height="175" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <rect x="290" y="1104" width="220" height="68" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <circle cx="400" cy="1055" r="7" fill="rgba(255,255,255,0.65)" />
+      <path d="M 320 997 A 100 100 0 0 1 480 997" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <!-- Esquinas -->
+      <path d="M 28 56 A 28 28 0 0 0 56 28" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <path d="M 744 28 A 28 28 0 0 0 772 56" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <path d="M 28 1144 A 28 28 0 0 1 56 1172" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+      <path d="M 744 1172 A 28 28 0 0 1 772 1144" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="5" />
+    </svg>
+  </div>
+
+  <!-- Contenedor principal -->
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true">⚽</span>
+        <span>FootVision AI</span>
+      </div>
+      <span id="gemini-badge" class="status-pill">IA lista</span>
+    </header>
+
+    <!-- Mascota interactiva (Balón hablando al jugador) -->
+    <section class="mascot-card" aria-label="Mascota FootVision AI">
+      <div class="mascot-avatar" aria-hidden="true">
+        <svg viewBox="0 0 140 140" class="mascot-svg">
+          <defs>
+            <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="80%" stop-color="#e5e7eb" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </radialGradient>
+          </defs>
+          <!-- Cuerpo del balón -->
+          <circle cx="70" cy="70" r="60" fill="url(#ballGrad)" stroke="#0f172a" stroke-width="5" />
+          <!-- Parches de fútbol alrededor -->
+          <polygon points="70,12 84,26 70,36 56,26" fill="#0f172a" />
+          <polygon points="122,50 116,70 100,62 104,43" fill="#0f172a" />
+          <polygon points="18,50 36,43 40,62 24,70" fill="#0f172a" />
+          <polygon points="38,116 32,96 50,90 58,108" fill="#0f172a" />
+          <polygon points="102,116 82,108 90,90 108,96" fill="#0f172a" />
+          <!-- Cara expresiva -->
+          <ellipse cx="53" cy="64" rx="7" ry="9" fill="#0f172a" />
+          <ellipse cx="87" cy="64" rx="7" ry="9" fill="#0f172a" />
+          <circle cx="55" cy="61" r="2.6" fill="#ffffff" />
+          <circle cx="89" cy="61" r="2.6" fill="#ffffff" />
+          <!-- Mejillas -->
+          <ellipse cx="42" cy="75" rx="6" ry="3.5" fill="#fca5a5" opacity="0.8" />
+          <ellipse cx="98" cy="75" rx="6" ry="3.5" fill="#fca5a5" opacity="0.8" />
+          <!-- Sonrisa -->
+          <path d="M 54 81 Q 70 96 86 81" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="speech-bubble">
+        <p id="mascot-text" class="mascot-text">
+          ¡Hola, crack! Soy <strong>FootVision AI</strong>. Puedo valorar tu carrera futbolística,
+          analizar tu técnica con la cámara o una foto y darte consejos personalizados en el chat.
+          ¿Qué quieres hacer hoy?
+        </p>
+        <div id="context-badges" class="context-badges hidden"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 0: Menú principal de 4 opciones -->
+    <section id="view-menu" class="panel-view">
+      <div class="menu-grid">
+        <button type="button" class="menu-btn menu-btn--gold" data-nav="rating">
+          <span class="menu-icon">⭐</span>
+          <span class="menu-copy">
+            <strong>1. Valoración de Carrera</strong>
+            <small>Calcula tu nivel (0 a 10 estrellas) según tu posición</small>
+          </span>
+        </button>
+
+        <button type="button" class="menu-btn menu-btn--green" data-nav="camera">
+          <span class="menu-icon">📸</span>
+          <span class="menu-copy">
+            <strong>2. Analizar Técnica</strong>
+            <small>Usa tu cámara o sube una foto (Patear, Atajar o Barrida)</small>
+          </span>
+        </button>
+
+        <button type="button" class="menu-btn menu-btn--blue" data-nav="chat">
+          <span class="menu-icon">💬</span>
+          <span class="menu-copy">
+            <strong>3. Chat Entrenador IA</strong>
+            <small>Consejos con Gemini basados en tus datos o generales</small>
+          </span>
+        </button>
+
+        <button type="button" id="btn-exit" class="menu-btn menu-btn--red">
+          <span class="menu-icon">🚪</span>
+          <span class="menu-copy">
+            <strong>4. Salir</strong>
+            <small>Cerrar sesión y terminar el programa</small>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA 1: Valoración numérica de carrera -->
+    <section id="view-rating" class="panel-view hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>⭐ Valoración de Carrera</h2>
+          <button type="button" class="btn-back" data-back="menu">← Volver</button>
+        </div>
+
+        <p class="helper-note">
+          La valoración se calcula sobre <strong>10 estrellas</strong> usando promedios históricos de carrera.
+          Elige tu posición:
+        </p>
+
+        <div class="position-tabs" role="tablist">
+          <button type="button" class="pos-tab active" data-pos="delantero">⚽ Delantero</button>
+          <button type="button" class="pos-tab" data-pos="arquero">🧤 Arquero</button>
+          <button type="button" class="pos-tab" data-pos="defensa">🛡️ Defensa</button>
+        </div>
+
+        <form id="rating-form" class="form-stack">
+          <div id="rating-fields" class="form-stack"></div>
+          <button type="submit" class="btn-primary btn-lg">Calcular mi valoración</button>
+        </form>
+
+        <div id="rating-result" class="result-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: Clasificación de técnica con cámara o foto -->
+    <section id="view-camera" class="panel-view hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>📸 Analizar Técnica</h2>
+          <button type="button" class="btn-back" data-back="menu">← Volver</button>
+        </div>
+
+        <p class="helper-note">
+          Captura o sube una foto realizando una jugada: <strong>Patear un balón</strong> (Delantero),
+          <strong>Atajadas</strong> (Arquero) o <strong>Barridas</strong> (Defensa).
+        </p>
+
+        <div class="camera-actions">
+          <button type="button" id="btn-open-webcam" class="btn-primary btn-lg">
+            📷 Abrir Cámara / Webcam
+          </button>
+
+          <label class="btn-secondary btn-lg file-btn" for="input-mobile-camera">
+            📱 Cámara del Celular
+          </label>
+          <input id="input-mobile-camera" type="file" accept="image/*" capture="environment" class="sr-only" />
+
+          <label class="btn-secondary btn-lg file-btn" for="input-upload-photo">
+            🖼️ Subir Foto
+          </label>
+          <input id="input-upload-photo" type="file" accept="image/*" class="sr-only" />
+        </div>
+
+        <!-- Vista previa de webcam en vivo -->
+        <div id="webcam-wrapper" class="webcam-wrapper hidden">
+          <video id="webcam-video" autoplay playsinline muted></video>
+          <div class="webcam-controls">
+            <button type="button" id="btn-capture-photo" class="btn-primary btn-lg">
+              📸 Tomar Foto y Analizar
+            </button>
+            <button type="button" id="btn-switch-cam" class="btn-secondary">
+              🔄 Cambiar Cámara
+            </button>
+            <button type="button" id="btn-close-webcam" class="btn-danger-outline">
+              Cerrar Cámara
+            </button>
+          </div>
+        </div>
+
+        <canvas id="capture-canvas" class="hidden"></canvas>
+
+        <!-- Vista previa de la foto enviada -->
+        <div id="photo-preview-box" class="photo-preview-box hidden">
+          <img id="photo-preview-img" alt="Foto seleccionada para análisis" />
+        </div>
+
+        <div id="camera-loading" class="inline-loader hidden">
+          Analizando técnica con el modelo de 224 × 224 px...
+        </div>
+
+        <div id="camera-result" class="result-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: Chat generativo IA -->
+    <section id="view-chat" class="panel-view hidden">
+      <div class="card chat-card">
+        <div class="card-header">
+          <h2>💬 Chat Entrenador IA</h2>
+          <button type="button" class="btn-back" data-back="menu">← Volver</button>
+        </div>
+
+        <div id="chat-context-banner" class="chat-context-banner"></div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite">
+          <div class="chat-msg chat-msg--bot">
+            ¡Hola! Soy tu entrenador FootVision AI. Pregúntame cómo mejorar tu técnica,
+            físico o rendimiento en tu posición. Si ya hiciste tu valoración o análisis de foto,
+            tomaré esos datos en cuenta automáticamente.
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button type="button" class="chip-btn" data-prompt="Analiza mis datos y dime qué debo mejorar primero">
+            Mejorar según mis datos
+          </button>
+          <button type="button" class="chip-btn" data-prompt="Dame 3 ejercicios prácticos para mi posición">
+            3 ejercicios prácticos
+          </button>
+          <button type="button" class="chip-btn" data-prompt="¿Cómo puedo mejorar mi precisión y toma de decisiones?">
+            Precisión en cancha
+          </button>
+        </div>
+
+        <form id="chat-form" class="chat-form">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Escribe tu pregunta futbolística..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="chat-send-btn" class="btn-primary">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISTA 4: Pantalla de cierre / Salida -->
+    <section id="view-exit" class="panel-view hidden">
+      <div class="card exit-card">
+        <h2>👋 ¡Hasta pronto, crack!</h2>
+        <p id="exit-message" class="helper-note">
+          Tu sesión en FootVision AI ha finalizado correctamente. ¡Éxitos en tu próximo partido!
+        </p>
+        <button type="button" id="btn-restart" class="btn-primary btn-lg">
+          ⚽ Volver a iniciar sesión
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

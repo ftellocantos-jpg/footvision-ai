@@ -1,0 +1,3 @@
+0 Patear un balon
+1 Atajadas
+2 Barridas
